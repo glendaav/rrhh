@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Unificado de Gestión de Asistencias</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            background-color: var(--primary);
+            color: white;
+            height: calc(100vh - 73px);
+            position: sticky;
+            top: 73px;
+            padding-top: 20px;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .notification-badge {
+            position: relative;
+        }
+        
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: none;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+        }
+        
+        .module-content {
+            display: none;
+        }
+        
+        .module-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 10px 0;
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #2980b9 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .notification-item {
+            border-left: 4px solid var(--info);
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .notification-item:hover {
+            background-color: #e8f4fd;
+        }
+        
+        .notification-item.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .notification-item.urgent {
+            border-left-color: var(--accent);
+        }
+        
+        .upcoming-course {
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        .badge-notification {
+            background-color: var(--info);
+        }
+        
+        .badge-warning {
+            background-color: var(--warning);
+        }
+        
+        .badge-urgent {
+            background-color: var(--accent);
+        }
+        
+        /* Estilos para DataTables */
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            margin: 15px 0;
+        }
+        
+        .dataTables_filter input {
+            border-radius: 5px;
+            border: 1px solid #ced4da;
+            padding: 5px 10px;
+        }
+        
+        .dt-buttons .btn {
+            margin-right: 5px;
+            border-radius: 5px;
+        }
+        
+        /* Estilos para gráficos */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .report-filters {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-journal-bookmark me-2"></i> Sistema de Asistencias
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-person-circle me-1"></i> Admin</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle notification-badge" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-count="3">
+                            <i class="bi bi-bell me-1"></i> Notificaciones
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown">
+                            <li><h6 class="dropdown-header">Notificaciones recientes</h6></li>
+                            <li><a class="dropdown-item" href="#"><span class="badge bg-info me-1">Nuevo</span> Curso de Seguridad comienza mañana</a></li>
+                            <li><a class="dropdown-item" href="#"><span class="badge bg-warning me-1">Recordatorio</span> Empleados sin confirmar</a></li>
+                            <li><a class="dropdown-item" href="#"><span class="badge bg-danger me-1">Urgente</span> Faltan instructores</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="#" onclick="showModule('notificaciones')">Ver todas</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-box-arrow-right me-1"></i> Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar d-none d-md-block">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showModule('inicio')">
+                        <i class="bi bi-house-door"></i> Inicio
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('empleados')">
+                        <i class="bi bi-people"></i> Empleados
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('cursos')">
+                        <i class="bi bi-journal-bookmark"></i> Cursos
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('asistencias')">
+                        <i class="bi bi-clipboard-check"></i> Asistencias
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('reportes')">
+                        <i class="bi bi-bar-chart"></i> Reportes
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('notificaciones')">
+                        <i class="bi bi-bell"></i> Notificaciones
+                    </a>
+                    <a class="nav-link" href="#" onclick="showModule('configuracion')">
+                        <i class="bi bi-gear"></i> Configuración
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Contenido Principal -->
+            <div class="col-md-10 col-12 py-4">
+                <!-- Módulo: Inicio -->
+                <div id="inicio" class="module-content active">
+                    <h2 class="mb-4">Dashboard Principal</h2>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <i class="bi bi-people feature-icon"></i>
+                                <div class="stat-number">24</div>
+                                <p>Empleados</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <i class="bi bi-journal-bookmark feature-icon"></i>
+                                <div class="stat-number">5</div>
+                                <p>Cursos Activos</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <i class="bi bi-clipboard-check feature-icon"></i>
+                                <div class="stat-number">142</div>
+                                <p>Asistencias</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="stat-card">
+                                <i class="bi bi-clock-history feature-icon"></i>
+                                <div class="stat-number">328</div>
+                                <p>Horas-Curso</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="bi bi-bell me-2"></i>Notificaciones Recientes</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="notification-item">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-calendar-event notification-icon"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">Curso de Seguridad Informática comienza mañana</h6>
+                                                <p class="mb-0 small">15 Ago - 18 Ago | Instructor: Ana Martínez</p>
+                                            </div>
+                                            <span class="badge badge-notification">Nuevo</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="notification-item warning">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-x notification-icon"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">3 empleados no han confirmado asistencia</h6>
+                                                <p class="mb-0 small">Carlos López, María García y Pedro Martínez</p>
+                                            </div>
+                                            <span class="badge badge-warning">Recordatorio</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="notification-item urgent">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-exclamation-triangle notification-icon"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">Faltan instructores para el curso de Gestión de Proyectos</h6>
+                                                <p class="mb-0 small">El curso comienza en 2 días</p>
+                                            </div>
+                                            <span class="badge badge-urgent">Urgente</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center mt-3">
+                                        <button class="btn btn-primary" onclick="showModule('notificaciones')">
+                                            Ver todas las notificaciones
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0"><i class="bi bi-calendar-week me-2"></i>Próximos Cursos</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="upcoming-course">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h5>Seguridad Informática</h5>
+                                                <p class="mb-1"><i class="bi bi-calendar me-1"></i> 15 Ago 2023 - 18 Ago 2023</p>
+                                                <p class="mb-1"><i class="bi bi-clock me-1"></i> 16 horas</p>
+                                                <p class="mb-0"><i class="bi bi-people me-1"></i> 12/15 inscritos</p>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="text-success mb-2">¡Mañana!</div>
+                                                <span class="badge bg-success">Confirmado</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="upcoming-course">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h5>Gestión de Proyectos</h5>
+                                                <p class="mb-1"><i class="bi bi-calendar me-1"></i> 20 Ago 2023 - 25 Ago 2023</p>
+                                                <p class="mb-1"><i class="bi bi-clock me-1"></i> 24 horas</p>
+                                                <p class="mb-0"><i class="bi bi-people me-1"></i> 8/12 inscritos</p>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="text-warning mb-2">5 días</div>
+                                                <span class="badge bg-warning">Pendiente</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center mt-3">
+                                        <button class="btn btn-primary" onclick="showModule('cursos')">
+                                            Ver todos los cursos
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Empleados -->
+                <div id="empleados" class="module-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Gestión de Empleados</h2>
+                        <button class="btn btn-primary">
+                            <i class="bi bi-person-plus me-1"></i> Nuevo Empleado
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Lista de Empleados</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Departamento</th>
+                                            <th>Código de Barras</th>
+                                            <th>Horas Totales</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>Juan Pérez</td>
+                                            <td>TI</td>
+                                            <td>1001</td>
+                                            <td><span class="badge bg-primary">42 h</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>María García</td>
+                                            <td>RH</td>
+                                            <td>1002</td>
+                                            <td><span class="badge bg-primary">36 h</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>3</td>
+                                            <td>Carlos López</td>
+                                            <td>Ventas</td>
+                                            <td>1003</td>
+                                            <td><span class="badge bg-primary">28 h</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>4</td>
+                                            <td>Ana Rodríguez</td>
+                                            <td>Marketing</td>
+                                            <td>1004</td>
+                                            <td><span class="badge bg-primary">51 h</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>5</td>
+                                            <td>Pedro Martínez</td>
+                                            <td>Operaciones</td>
+                                            <td>1005</td>
+                                            <td><span class="badge bg-primary">33 h</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Cursos -->
+                <div id="cursos" class="module-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Gestión de Cursos</h2>
+                        <button class="btn btn-primary">
+                            <i class="bi bi-journal-plus me-1"></i> Nuevo Curso
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Lista de Cursos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Fecha Inicio</th>
+                                            <th>Fecha Fin</th>
+                                            <th>Duración</th>
+                                            <th>Instructor</th>
+                                            <th>Participantes</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>Seguridad Informática</td>
+                                            <td>15/08/2023</td>
+                                            <td>18/08/2023</td>
+                                            <td>16 h</td>
+                                            <td>Ana Martínez</td>
+                                            <td><span class="badge bg-primary">12/15</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>Gestión de Proyectos</td>
+                                            <td>20/08/2023</td>
+                                            <td>25/08/2023</td>
+                                            <td>24 h</td>
+                                            <td>Roberto Sánchez</td>
+                                            <td><span class="badge bg-primary">8/12</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>3</td>
+                                            <td>Comunicación Efectiva</td>
+                                            <td>25/08/2023</td>
+                                            <td>27/08/2023</td>
+                                            <td>12 h</td>
+                                            <td>Laura Fernández</td>
+                                            <td><span class="badge bg-primary">5/20</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>4</td>
+                                            <td>Liderazgo de Equipos</td>
+                                            <td>01/09/2023</td>
+                                            <td>03/09/2023</td>
+                                            <td>18 h</td>
+                                            <td>Miguel Ángel López</td>
+                                            <td><span class="badge bg-primary">0/15</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-info me-1">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Asistencias -->
+                <div id="asistencias" class="module-content">
+                    <h2 class="mb-4">Registro de Asistencias</h2>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Registrar Asistencia</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="selectCurso" class="form-label">Seleccionar Curso</label>
+                                    <select class="form-select" id="selectCurso">
+                                        <option value="">-- Seleccione un curso --</option>
+                                        <option value="1">Seguridad Informática (15-18 Ago)</option>
+                                        <option value="2">Gestión de Proyectos (20-25 Ago)</option>
+                                        <option value="3">Comunicación Efectiva (25-27 Ago)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="fechaCurso" class="form-label">Fecha</label>
+                                    <input type="date" class="form-control" id="fechaCurso">
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Empleado</th>
+                                            <th>Departamento</th>
+                                            <th>Asistencia</th>
+                                            <th>Horas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Juan Pérez</td>
+                                            <td>TI</td>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" checked>
+                                                    <label class="form-check-label">Presente</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm" value="4" min="0" max="8">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>María García</td>
+                                            <td>RH</td>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" checked>
+                                                    <label class="form-check-label">Presente</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm" value="4" min="0" max="8">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Carlos López</td>
+                                            <td>Ventas</td>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox">
+                                                    <label class="form-check-label">Presente</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm" value="0" min="0" max="8" disabled>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Ana Rodríguez</td>
+                                            <td>Marketing</td>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" checked>
+                                                    <label class="form-check-label">Presente</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm" value="4" min="0" max="8">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pedro Martínez</td>
+                                            <td>Operaciones</td>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox">
+                                                    <label class="form-check-label">Presente</label>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control form-control-sm" value="0" min="0" max="8" disabled>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn btn-success">
+                                    <i class="bi bi-check-circle me-1"></i> Guardar Asistencias
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Reportes -->
+                <div id="reportes" class="module-content">
+                    <h2 class="mb-4">Reportes y Estadísticas</h2>
+                    
+                    <div class="report-filters mb-4">
+                        <h5 class="mb-3">Filtros de Reporte</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+                                <input type="date" class="form-control" id="fechaInicio">
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="fechaFin" class="form-label">Fecha Fin</label>
+                                <input type="date" class="form-control" id="fechaFin">
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="filtroCurso" class="form-label">Curso</label>
+                                <select class="form-select" id="filtroCurso">
+                                    <option value="">Todos los cursos</option>
+                                    <option value="1">Seguridad Informática</option>
+                                    <option value="2">Gestión de Proyectos</option>
+                                    <option value="3">Comunicación Efectiva</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <label for="filtroEmpleado" class="form-label">Empleado</label>
+                                <select class="form-select" id="filtroEmpleado">
+                                    <option value="">Todos los empleados</option>
+                                    <option value="1">Juan Pérez</option>
+                                    <option value="2">María García</option>
+                                    <option value="3">Carlos López</option>
+                                    <option value="4">Ana Rodríguez</option>
+                                    <option value="5">Pedro Martínez</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-12 text-end">
+                                <button class="btn btn-primary" onclick="filtrarReportes()">
+                                    <i class="bi bi-funnel me-1"></i> Aplicar Filtros
+                                </button>
+                                <button class="btn btn-outline-secondary ms-2" onclick="limpiarFiltros()">
+                                    <i class="bi bi-x-circle me-1"></i> Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Reporte de Asistencias</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Generar reporte de asistencias por curso, empleado o período.</p>
+                                    <button class="btn btn-primary w-100" onclick="generarReporte('asistencias')">
+                                        <i class="bi bi-file-earmark-bar-graph me-1"></i> Generar Reporte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Horas por Empleado</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Reporte de horas de capacitación por empleado.</p>
+                                    <button class="btn btn-primary w-100" onclick="generarReporte('horas')">
+                                        <i class="bi bi-clock-history me-1"></i> Generar Reporte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Eficiencia de Cursos</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Reporte de participación y eficiencia por curso.</p>
+                                    <button class="btn btn-primary w-100" onclick="generarReporte('eficiencia')">
+                                        <i class="bi bi-graph-up me-1"></i> Generar Reporte
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Reporte de Asistencias</h5>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="exportarPDF()">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportarExcel()">
+                                    <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="imprimirTabla()">
+                                    <i class="bi bi-printer me-1"></i> Imprimir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table id="tablaReportes" class="table table-hover table-striped" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>Empleado</th>
+                                            <th>Departamento</th>
+                                            <th>Curso</th>
+                                            <th>Fecha</th>
+                                            <th>Asistencia</th>
+                                            <th>Horas</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Juan Pérez</td>
+                                            <td>TI</td>
+                                            <td>Seguridad Informática</td>
+                                            <td>15/08/2023</td>
+                                            <td><span class="badge bg-success">Presente</span></td>
+                                            <td>4</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>María García</td>
+                                            <td>RH</td>
+                                            <td>Seguridad Informática</td>
+                                            <td>15/08/2023</td>
+                                            <td><span class="badge bg-success">Presente</span></td>
+                                            <td>4</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Carlos López</td>
+                                            <td>Ventas</td>
+                                            <td>Seguridad Informática</td>
+                                            <td>15/08/2023</td>
+                                            <td><span class="badge bg-danger">Ausente</span></td>
+                                            <td>0</td>
+                                            <td><span class="badge bg-warning">Pendiente</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Ana Rodríguez</td>
+                                            <td>Marketing</td>
+                                            <td>Gestión de Proyectos</td>
+                                            <td>20/08/2023</td>
+                                            <td><span class="badge bg-success">Presente</span></td>
+                                            <td>6</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pedro Martínez</td>
+                                            <td>Operaciones</td>
+                                            <td>Gestión de Proyectos</td>
+                                            <td>20/08/2023</td>
+                                            <td><span class="badge bg-success">Presente</span></td>
+                                            <td>6</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Juan Pérez</td>
+                                            <td>TI</td>
+                                            <td>Comunicación Efectiva</td>
+                                            <td>25/08/2023</td>
+                                            <td><span class="badge bg-success">Presente</span></td>
+                                            <td>3</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>María García</td>
+                                            <td>RH</td>
+                                            <td>Comunicación Efectiva</td>
+                                            <td>25/08/2023</td>
+                                            <td><span class="badge bg-warning">Tardanza</span></td>
+                                            <td>2</td>
+                                            <td><span class="badge bg-success">Completado</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Carlos López</td>
+                                            <td>Ventas</td>
+                                            <td>Comunicación Efectiva</td>
+                                            <td>25/08/2023</td>
+                                            <td><span class="badge bg-danger">Ausente</span></td>
+                                            <td>0</td>
+                                            <td><span class="badge bg-warning">Pendiente</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Estadísticas de Asistencia</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="asistenciaChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="horasChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Notificaciones -->
+                <div id="notificaciones" class="module-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Notificaciones y Alertas</h2>
+                        <button class="btn btn-primary">
+                            <i class="bi bi-bell me-1"></i> Configurar Alertas
+                        </button>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Notificaciones Recientes</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="notification-list">
+                                <div class="notification-item">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-calendar-event notification-icon"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Curso de Seguridad Informática comienza mañana</h6>
+                                            <p class="mb-0 small">15 Ago - 18 Ago | Instructor: Ana Martínez</p>
+                                            <small class="text-muted">Hace 2 horas</small>
+                                        </div>
+                                        <span class="badge badge-notification">Nuevo</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-item warning">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person-x notification-icon"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">3 empleados no han confirmar asistencia</h6>
+                                            <p class="mb-0 small">Carlos López, María García y Pedro Martínez</p>
+                                            <small class="text-muted">Hace 5 horas</small>
+                                        </div>
+                                        <span class="badge badge-warning">Recordatorio</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-item urgent">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-exclamation-triangle notification-icon"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Faltan instructores para el curso de Gestión de Proyectos</h6>
+                                            <p class="mb-0 small">El curso comienza en 2 días</p>
+                                            <small class="text-muted">Hace 10 horas</small>
+                                        </div>
+                                        <span class="badge badge-urgent">Urgente</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-item">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-journal-plus notification-icon"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Nuevo curso: Comunicación Efectiva</h6>
+                                            <p class="mb-0 small">Se ha agregado un nuevo curso para el 25 de agosto</p>
+                                            <small class="text-muted">Ayer</small>
+                                        </div>
+                                        <span class="badge badge-notification">Nuevo</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-item">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-clock-history notification-icon"></i>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Recordatorio: Curso de Liderazgo próximo mes</h6>
+                                            <p class="mb-0 small">Curso de Liderazgo de Equipos programado para septiembre</p>
+                                            <small class="text-muted">Hace 2 días</small>
+                                        </div>
+                                        <span class="badge badge-notification">Recordatorio</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Configuración de Alertas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Preferencias de Notificación</h6>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="notificacionesEmail" checked>
+                                        <label class="form-check-label" for="notificacionesEmail">Notificaciones por email</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="notificacionesSMS">
+                                        <label class="form-check-label" for="notificacionesSMS">Notificaciones por SMS</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="notificacionesPush" checked>
+                                        <label class="form-check-label" for="notificacionesPush">Notificaciones push</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Tipos de Alertas</h6>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="alertasCursos" checked>
+                                        <label class="form-check-label" for="alertasCursos">Nuevos cursos</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="alertasRecordatorios" checked>
+                                        <label class="form-check-label" for="alertasRecordatorios">Recordatorios</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="alertasUrgentes" checked>
+                                        <label class="form-check-label" for="alertasUrgentes">Alertas urgentes</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-primary">Guardar Configuración</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Módulo: Configuración -->
+                <div id="configuracion" class="module-content">
+                    <h2 class="mb-4">Configuración del Sistema</h2>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Ajustes Generales</h5>
+                        </div>
+                        <div class="card-body">
+                            <form>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="nombreEmpresa" class="form-label">Nombre de la Empresa</label>
+                                        <input type="text" class="form-control" id="nombreEmpresa" value="Mi Empresa S.A.">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="logoEmpresa" class="form-label">Logo de la Empresa</label>
+                                        <input type="file" class="form-control" id="logoEmpresa">
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="horaInicioLaboral" class="form-label">Hora de Inicio Laboral</label>
+                                        <input type="time" class="form-control" id="horaInicioLaboral" value="08:00">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="horaFinLaboral" class="form-label">Hora de Fin Laboral</label>
+                                        <input type="time" class="form-control" id="horaFinLaboral" value="17:00">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="zonaHoraria" class="form-label">Zona Horaria</label>
+                                    <select class="form-select" id="zonaHoraria">
+                                        <option selected>GMT-5:00 (Lima, Bogotá, Quito)</option>
+                                        <option>GMT-6:00 (Ciudad de México, Central)</option>
+                                        <option>GMT-3:00 (Buenos Aires, Santiago)</option>
+                                        <option>GMT+0:00 (Londres, Lisboa)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="idioma" class="form-label">Idioma</label>
+                                    <select class="form-select" id="idioma">
+                                        <option selected>Español</option>
+                                        <option>English</option>
+                                        <option>Português</option>
+                                    </select>
+                                </div>
+                                
+                                <h5 class="mt-4 mb-3">Configuración de Base de Datos</h5>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="dbHost" class="form-label">Host de Base de Datos</label>
+                                        <input type="text" class="form-control" id="dbHost" value="localhost">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="dbNombre" class="form-label">Nombre de Base de Datos</label>
+                                        <input type="text" class="form-control" id="dbNombre" value="asistencias_db">
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="dbUsuario" class="form-label">Usuario</label>
+                                        <input type="text" class="form-control" id="dbUsuario" value="admin">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="dbPassword" class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" id="dbPassword" value="********">
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                                    <button type="button" class="btn btn-outline-secondary ms-2">Restablecer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">Sistema Unificado de Gestión de Asistencias &copy; 2023</p>
+            <p class="mb-0 small">Todos los módulos integrados en una sola plataforma</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Función para mostrar módulos
+        function showModule(moduleId) {
+            // Ocultar todos los módulos
+            document.querySelectorAll('.module-content').forEach(module => {
+                module.classList.remove('active');
+            });
+            
+            // Mostrar el módulo seleccionado
+            document.getElementById(moduleId).classList.add('active');
+            
+            // Actualizar la navegación lateral
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Marcar como activo el enlace correspondiente
+            const activeLink = document.querySelector(`.sidebar .nav-link[onclick="showModule('${moduleId}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Inicializar DataTables si es el módulo de reportes
+            if (moduleId === 'reportes') {
+                initDataTables();
+                initCharts();
+            }
+        }
+        
+        // Inicializar DataTables para el módulo de reportes
+        function initDataTables() {
+            $('#tablaReportes').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                },
+                dom: 'Bfrtip',
+                buttons: [
+                    {
+                        extend: 'collection',
+                        text: 'Exportar',
+                        buttons: [
+                            {
+                                extend: 'excel',
+                                text: 'Excel',
+                                className: 'btn btn-sm btn-outline-success'
+                            },
+                            {
+                                extend: 'pdf',
+                                text: 'PDF',
+                                className: 'btn btn-sm btn-outline-primary'
+                            },
+                            {
+                                extend: 'print',
+                                text: 'Imprimir',
+                                className: 'btn btn-sm btn-outline-secondary'
+                            }
+                        ]
+                    }
+                ],
+                pageLength: 10,
+                responsive: true,
+                order: [[3, 'desc']]
+            });
+        }
+        
+        // Inicializar gráficos
+        function initCharts() {
+            // Gráfico de estado de asistencias
+            const asistenciaCtx = document.getElementById('asistenciaChart').getContext('2d');
+            new Chart(asistenciaCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Presente', 'Ausente', 'Tardanza'],
+                    datasets: [{
+                        data: [65, 15, 20],
+                        backgroundColor: ['#2ecc71', '#e74c3c', '#f39c12']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribución de Asistencias'
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de horas por departamento
+            const horasCtx = document.getElementById('horasChart').getContext('2d');
+            new Chart(horasCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['TI', 'RH', 'Ventas', 'Marketing', 'Operaciones'],
+                    datasets: [{
+                        label: 'Horas de capacitación',
+                        data: [42, 36, 28, 51, 33],
+                        backgroundColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Horas de Capacitación por Departamento'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Filtrar reportes
+        function filtrarReportes() {
+            const fechaInicio = document.getElementById('fechaInicio').value;
+            const fechaFin = document.getElementById('fechaFin').value;
+            const curso = document.getElementById('filtroCurso').value;
+            const empleado = document.getElementById('filtroEmpleado').value;
+            
+            // Aquí iría la lógica para filtrar los datos
+            // Por ahora, solo mostraremos un mensaje
+            alert(`Filtros aplicados:\nFecha Inicio: ${fechaInicio}\nFecha Fin: ${fechaFin}\nCurso: ${curso}\nEmpleado: ${empleado}`);
+            
+            // Recargar la tabla con los filtros aplicados
+            $('#tablaReportes').DataTable().ajax.reload();
+        }
+        
+        // Limpiar filtros
+        function limpiarFiltros() {
+            document.getElementById('fechaInicio').value = '';
+            document.getElementById('fechaFin').value = '';
+            document.getElementById('filtroCurso').value = '';
+            document.getElementById('filtroEmpleado').value = '';
+            
+            // Recargar la tabla sin filtros
+            $('#tablaReportes').DataTable().ajax.reload();
+        }
+        
+        // Generar reporte
+        function generarReporte(tipo) {
+            alert(`Generando reporte de ${tipo}...`);
+            // Aquí iría la lógica para generar el reporte específico
+        }
+        
+        // Exportar a PDF
+        function exportarPDF() {
+            alert('Exportando a PDF...');
+            // Lógica para exportar a PDF
+        }
+        
+        // Exportar a Excel
+        function exportarExcel() {
+            alert('Exportando a Excel...');
+            // Lógica para exportar a Excel
+        }
+        
+        // Imprimir tabla
+        function imprimirTabla() {
+            window.print();
+        }
+        
+        // Simular notificaciones en tiempo real
+        function simularNuevaNotificacion() {
+            const notificaciones = [
+                {
+                    tipo: 'info',
+                    titulo: 'Nuevo curso agregado: Liderazgo',
+                    mensaje: 'Se ha programado un nuevo curso de Liderazgo para la próxima semana.',
+                    tiempo: 'Hace 2 minutos'
+                },
+                {
+                    tipo: 'warning',
+                    titulo: 'Recordatorio: Curso comienza mañana',
+                    mensaje: 'El curso de Gestión de Proyectos comienza mañana a las 9:00 AM.',
+                    tiempo: 'Hace 5 minutos'
+                }
+            ];
+            
+            // Seleccionar una notificación aleatoria
+            const notificacion = notificaciones[Math.floor(Math.random() * notificaciones.length)];
+            
+            // Actualizar el contador de notificaciones
+            const badge = document.querySelector('.notification-badge');
+            const currentCount = parseInt(badge.getAttribute('data-count') || '0');
+            badge.setAttribute('data-count', currentCount + 1);
+            
+            // Mostrar notificación toast (simulada)
+            console.log(`Nueva notificación: ${notificacion.titulo}`);
+        }
+        
+        // Simular notificaciones cada 30 segundos
+        setInterval(simularNuevaNotificacion, 30000);
+        
+        // Inicializar tooltips de Bootstrap
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    </script>
+</body>
+</html>
